@@ -14,6 +14,7 @@ function init() {
         spent_on DATE NOT NULL DEFAULT CURRENT_DATE,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
       await sql`ALTER TABLE expenses ADD COLUMN IF NOT EXISTS type TEXT NOT NULL DEFAULT 'expense'`;
+      await sql`CREATE TABLE IF NOT EXISTS goals (id SERIAL PRIMARY KEY, name TEXT NOT NULL, target NUMERIC(12,2) NOT NULL, saved NUMERIC(12,2) NOT NULL DEFAULT 0)`;
       await sql`CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`;
     })();
   }
@@ -25,6 +26,40 @@ module.exports = async (req, res) => {
     if (!DB_URL) return res.status(500).json({ error: "DATABASE_URL is not set. Connect a Neon database in Vercel." });
     await init();
     const q = req.query;
+
+    if (q.goals) {
+      const id = parseInt(q.id, 10);
+      const b = req.body || {};
+      if (req.method === "POST" && id) {
+        const add = Number(b.add);
+        if (!Number.isFinite(add)) return res.status(400).json({ error: "Enter a valid amount." });
+        await sql`UPDATE goals SET saved = GREATEST(saved + ${add}, 0) WHERE id = ${id}`;
+        return res.status(200).json({ ok: true });
+      }
+      if (req.method === "POST") {
+        const t = Number(b.target);
+        if (!b.name || !String(b.name).trim() || !(t > 0)) return res.status(400).json({ error: "Name and a target above 0 are required." });
+        await sql`INSERT INTO goals (name, target) VALUES (${String(b.name).trim().slice(0, 80)}, ${t})`;
+        return res.status(201).json({ ok: true });
+      }
+      if (req.method === "DELETE" && id) {
+        await sql`DELETE FROM goals WHERE id = ${id}`;
+        return res.status(200).json({ ok: true });
+      }
+      const rows = await sql`SELECT id, name, target::float AS target, saved::float AS saved FROM goals ORDER BY id`;
+      return res.status(200).json(rows);
+    }
+
+    if (req.method === "PUT") {
+      const id = parseInt(q.id, 10);
+      const { title, amount, category, spent_on, type } = req.body || {};
+      const amt = Number(amount);
+      if (!id || !title || !Number.isFinite(amt) || amt < 0) return res.status(400).json({ error: "Title and a valid amount are required." });
+      await sql`UPDATE expenses SET title = ${String(title).trim().slice(0, 120)}, amount = ${amt},
+                category = ${category || "Other"}, spent_on = ${spent_on}::date,
+                type = ${type === "income" ? "income" : "expense"} WHERE id = ${id}`;
+      return res.status(200).json({ ok: true });
+    }
 
     if (q.budget) {
       if (req.method === "POST") {
@@ -82,7 +117,7 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
 
-    res.setHeader("Allow", "GET, POST, DELETE");
+    res.setHeader("Allow", "GET, POST, PUT, DELETE");
     return res.status(405).json({ error: "Method not allowed" });
   } catch (e) {
     ready = null;

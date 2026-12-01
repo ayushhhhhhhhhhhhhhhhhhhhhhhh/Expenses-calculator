@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expenses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14213d;--muted:#5d6b82;--line:#d9e0ea;--accent:#0f8b8d;--danger:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1522;--card:#17213a;--ink:#e8edf6;--muted:#93a1ba;--line:#2a3856;--accent:#3cc4c6;--danger:#ff7b6b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.4}
+main{max-width:640px;margin:0 auto;padding:24px 16px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+input,select,button{font:inherit;color:inherit}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#month{width:auto}
+.total{margin:28px 0 8px}
+.total small{color:var(--muted);font-size:1rem}
+.total b{display:block;font-size:clamp(3rem,16vw,5.5rem);font-weight:800;letter-spacing:-.04em;line-height:1}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px}
+.cats span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:.9rem}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+form .full{grid-column:1/-1}
+button.add{background:var(--accent);color:#04282a;border:0;border-radius:10px;padding:12px;font-weight:600;cursor:pointer}
+ul{list-style:none;margin:24px 0 0;padding:0}
+li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+li div{flex:1;min-width:0}
+li strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li small{color:var(--muted)}
+li .amt{font-weight:600}
+li button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.2rem;padding:4px 8px}
+li button:hover{color:var(--danger)}
+.empty,.err{color:var(--muted);padding:24px 0}
+.err{color:var(--danger)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1 style="margin:0;font-size:1.3rem">Expenses</h1>
+    <input type="month" id="month" aria-label="Month">
+  </div>
+
+  <div class="total"><small id="label">Spent this month</small><b id="total">0.00</b></div>
+  <div class="cats" id="cats"></div>
+
+  <form id="form">
+    <input class="full" name="title" placeholder="What did you spend on?" required maxlength="120">
+    <input name="amount" type="number" step="0.01" min="0" placeholder="Amount" required inputmode="decimal">
+    <input name="spent_on" type="date" required>
+    <select class="full" name="category">
+      <option>Food</option><option>Transport</option><option>Bills</option>
+      <option>Shopping</option><option>Health</option><option>Fun</option><option selected>Other</option>
+    </select>
+    <button class="add full" type="submit">Add expense</button>
+  </form>
+
+  <div id="msg"></div>
+  <ul id="list"></ul>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const today = new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+const fmt = n => n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc = s => s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("month").value = today.slice(0,7);
+$("form").spent_on.value = today;
+
+async function load(){
+  $("msg").innerHTML = "";
+  try{
+    const r = await fetch("/api/expenses?month="+$("month").value);
+    const data = await r.json();
+    if(!r.ok) throw new Error(data.error);
+    render(data);
+  }catch(e){ $("msg").innerHTML = '<p class="err">'+esc(e.message)+'</p>'; }
+}
+
+function render(rows){
+  const total = rows.reduce((s,x)=>s+x.amount,0);
+  $("total").textContent = fmt(total);
+  $("label").textContent = $("month").value === today.slice(0,7) ? "Spent this month" : "Spent in "+$("month").value;
+  const by = {};
+  rows.forEach(x=>by[x.category]=(by[x.category]||0)+x.amount);
+  $("cats").innerHTML = Object.entries(by).sort((a,b)=>b[1]-a[1])
+    .map(([c,v])=>`<span>${esc(c)} ${fmt(v)}</span>`).join("");
+  $("list").innerHTML = rows.length ? rows.map(x=>`
+    <li><div><strong>${esc(x.title)}</strong><small>${esc(x.category)} · ${x.spent_on}</small></div>
+    <span class="amt">${fmt(x.amount)}</span>
+    <button data-id="${x.id}" aria-label="Delete ${esc(x.title)}">✕</button></li>`).join("")
+    : '<p class="empty">No expenses for this month yet. Add your first one above.</p>';
+}
+
+$("form").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const f = e.target;
+  const body = Object.fromEntries(new FormData(f));
+  const r = await fetch("/api/expenses",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok){ $("msg").innerHTML = '<p class="err">'+esc((await r.json()).error)+'</p>'; return; }
+  f.title.value = ""; f.amount.value = ""; f.title.focus();
+  if(body.spent_on.slice(0,7) !== $("month").value) $("month").value = body.spent_on.slice(0,7);
+  load();
+});
+
+$("list").addEventListener("click", async e=>{
+  const id = e.target.dataset.id;
+  if(id){ await fetch("/api/expenses?id="+id,{method:"DELETE"}); load(); }
+});
+$("month").addEventListener("change", load);
+load();
+</script>
+</body>
+</html>

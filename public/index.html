@@ -70,14 +70,21 @@ const esc = s => s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"'
 $("month").value = today.slice(0,7);
 $("form").spent_on.value = today;
 
+async function api(url,opts){
+  const r = await fetch(url,opts);
+  const t = await r.text();
+  let d; try{ d = JSON.parse(t); }catch{ d = null; }
+  if(!r.ok || d===null){
+    throw new Error(d && d.error ? d.error : "Server error. Check that the Neon database is connected to this Vercel project, then redeploy.");
+  }
+  return d;
+}
+function showErr(e){ $("msg").innerHTML = '<p class="err">'+esc(e.message)+'</p>'; }
+
 async function load(){
   $("msg").innerHTML = "";
-  try{
-    const r = await fetch("/api/expenses?month="+$("month").value);
-    const data = await r.json();
-    if(!r.ok) throw new Error(data.error);
-    render(data);
-  }catch(e){ $("msg").innerHTML = '<p class="err">'+esc(e.message)+'</p>'; }
+  try{ render(await api("/api/expenses?month="+$("month").value)); }
+  catch(e){ showErr(e); }
 }
 
 function render(rows){
@@ -99,8 +106,8 @@ $("form").addEventListener("submit", async e=>{
   e.preventDefault();
   const f = e.target;
   const body = Object.fromEntries(new FormData(f));
-  const r = await fetch("/api/expenses",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-  if(!r.ok){ $("msg").innerHTML = '<p class="err">'+esc((await r.json()).error)+'</p>'; return; }
+  try{ await api("/api/expenses",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); }
+  catch(err){ showErr(err); return; }
   f.title.value = ""; f.amount.value = ""; f.title.focus();
   if(body.spent_on.slice(0,7) !== $("month").value) $("month").value = body.spent_on.slice(0,7);
   load();
@@ -108,7 +115,7 @@ $("form").addEventListener("submit", async e=>{
 
 $("list").addEventListener("click", async e=>{
   const id = e.target.dataset.id;
-  if(id){ await fetch("/api/expenses?id="+id,{method:"DELETE"}); load(); }
+  if(id){ try{ await api("/api/expenses?id="+id,{method:"DELETE"}); load(); }catch(err){ showErr(err); } }
 });
 $("month").addEventListener("change", load);
 load();

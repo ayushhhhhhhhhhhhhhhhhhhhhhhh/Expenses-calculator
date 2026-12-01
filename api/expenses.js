@@ -1,9 +1,11 @@
 const { neon } = require("@neondatabase/serverless");
 
-const sql = neon(process.env.DATABASE_URL);
+const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL;
+let sql;
 let ready;
 
 function init() {
+  if (!sql) sql = neon(DB_URL);
   if (!ready) {
     ready = sql`
       CREATE TABLE IF NOT EXISTS expenses (
@@ -20,7 +22,7 @@ function init() {
 
 module.exports = async (req, res) => {
   try {
-    if (!process.env.DATABASE_URL) {
+    if (!DB_URL) {
       return res.status(500).json({ error: "DATABASE_URL is not set. Connect a Neon database in Vercel." });
     }
     await init();
@@ -64,6 +66,7 @@ module.exports = async (req, res) => {
     res.setHeader("Allow", "GET, POST, DELETE");
     return res.status(405).json({ error: "Method not allowed" });
   } catch (e) {
-    return res.status(500).json({ error: e.message });
+    ready = null;
+    return res.status(500).json({ error: "Database error: " + e.message });
   }
 };

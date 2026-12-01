@@ -2,122 +2,170 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Expenses</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5e60ce">
+<title>Tally – Expense tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235e60ce'/%3E%3Crect x='7' y='17' width='4' height='8' rx='2' fill='%23fff'/%3E%3Crect x='14' y='11' width='4' height='14' rx='2' fill='%23fff'/%3E%3Ccircle cx='23' cy='9' r='3.5' fill='%23ffd166'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f6;--card:#fff;--ink:#14213d;--muted:#5d6b82;--line:#d9e0ea;--accent:#0f8b8d;--danger:#c0392b}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1522;--card:#17213a;--ink:#e8edf6;--muted:#93a1ba;--line:#2a3856;--accent:#3cc4c6;--danger:#ff7b6b}}
+:root{--bg:#eceaf4;--card:#fff;--ink:#231942;--mut:#6b6788;--line:#dcd8ea;--acc:#5e60ce;--inc:#2a9d8f;--exp:#e76f51}
+@media(prefers-color-scheme:dark){:root{--bg:#120e22;--card:#1d1736;--ink:#ece9f8;--mut:#9a95b8;--line:#322a52;--acc:#8b8df0;--inc:#4fd1c0;--exp:#ff8c6b}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.4}
-main{max-width:640px;margin:0 auto;padding:24px 16px 64px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Sora,system-ui,sans-serif;line-height:1.45;padding-bottom:84px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.03em}
+nav.top{display:none;margin-left:auto;gap:4px}
+nav a{color:var(--mut);text-decoration:none;font-weight:600;font-size:.9rem;padding:8px 14px;border-radius:99px}
+nav a.on{background:var(--acc);color:#fff}
+nav.bot{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav.bot a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.72rem;padding:6px 12px}
+nav.bot svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:640px){nav.top{display:flex}nav.bot{display:none}body{padding-bottom:32px}}
+main{max-width:760px;margin:0 auto;padding:20px 16px}
+h2{margin:0 0 4px;font-size:1.1rem}
 input,select,button{font:inherit;color:inherit}
-input,select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-#month{width:auto}
-.total{margin:28px 0 8px}
-.total small{color:var(--muted);font-size:1rem}
-.total b{display:block;font-size:clamp(3rem,16vw,5.5rem);font-weight:800;letter-spacing:-.04em;line-height:1}
-.cats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px}
-.cats span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:.9rem}
-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-form .full{grid-column:1/-1}
-button.add{background:var(--accent);color:#04282a;border:0;border-radius:10px;padding:12px;font-weight:600;cursor:pointer}
-ul{list-style:none;margin:24px 0 0;padding:0}
-li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-li div{flex:1;min-width:0}
-li strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-li small{color:var(--muted)}
-li .amt{font-weight:600}
-li button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.2rem;padding:4px 8px}
-li button:hover{color:var(--danger)}
-.empty,.err{color:var(--muted);padding:24px 0}
-.err{color:var(--danger)}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.mut{color:var(--mut);font-size:.85rem}
+.hero b{display:block;font-size:clamp(2.8rem,15vw,4.6rem);font-weight:800;letter-spacing:-.05em;line-height:1.05}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat b{display:block;font-size:1.35rem}
+.inc{color:var(--inc)}.exp{color:var(--exp)}
+.track{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 6px}
+.fill{height:100%;background:var(--acc);border-radius:9px}.fill.over{background:var(--exp)}
+.cat{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:.9rem}
+.cat i{width:10px;height:10px;border-radius:50%;flex:none}
+.cat .t{flex:1;height:8px;background:var(--line);border-radius:6px;overflow:hidden}.cat .t div{height:100%}
+.cat span:first-of-type{width:76px}.cat span:last-child{width:84px;text-align:right}
+.trend{display:flex;align-items:flex-end;gap:10px;height:130px;margin-top:12px}
+.trend div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:.7rem;color:var(--mut)}
+.trend u{display:block;width:100%;background:var(--acc);border-radius:7px 7px 0 0;min-height:3px}
+form{display:grid;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;padding:9px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--ink)}
+li{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+ul{margin:0;padding:0}
+li .d{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+li div.m{flex:1;min-width:0}li strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li button{background:none;border:0;color:var(--mut);font-size:1.1rem;cursor:pointer;padding:4px 8px}
+.msg{padding:12px 14px;border-radius:12px;margin-bottom:14px;font-size:.9rem;background:color-mix(in srgb,var(--exp) 15%,transparent);color:var(--exp)}
+.msg.ok{background:color-mix(in srgb,var(--inc) 15%,transparent);color:var(--inc)}
 </style>
 </head>
 <body>
-<main>
-  <div class="top">
-    <h1 style="margin:0;font-size:1.3rem">Expenses</h1>
-    <input type="month" id="month" aria-label="Month">
-  </div>
-
-  <div class="total"><small id="label">Spent this month</small><b id="total">0.00</b></div>
-  <div class="cats" id="cats"></div>
-
-  <form id="form">
-    <input class="full" name="title" placeholder="What did you spend on?" required maxlength="120">
-    <input name="amount" type="number" step="0.01" min="0" placeholder="Amount" required inputmode="decimal">
-    <input name="spent_on" type="date" required>
-    <select class="full" name="category">
-      <option>Food</option><option>Transport</option><option>Bills</option>
-      <option>Shopping</option><option>Health</option><option>Fun</option><option selected>Other</option>
-    </select>
-    <button class="add full" type="submit">Add expense</button>
-  </form>
-
-  <div id="msg"></div>
-  <ul id="list"></ul>
-</main>
+<header><div class="bar">
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5e60ce"/><rect x="7" y="17" width="4" height="8" rx="2" fill="#fff"/><rect x="14" y="11" width="4" height="14" rx="2" fill="#fff"/><circle cx="23" cy="9" r="3.5" fill="#ffd166"/></svg>Tally</div>
+  <nav class="top" id="navtop"></nav>
+</div></header>
+<main><div id="msg"></div><div id="view"></div></main>
+<nav class="bot" id="navbot"></nav>
 <script>
-const $ = id => document.getElementById(id);
-const today = new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
-const fmt = n => n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-const esc = s => s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("month").value = today.slice(0,7);
-$("form").spent_on.value = today;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const COL={Food:'#e76f51',Transport:'#f4a261',Bills:'#5e60ce',Shopping:'#e56b9f',Health:'#2a9d8f',Fun:'#8d6be8',Salary:'#2a9d8f',Other:'#8a8fa8'};
+const ICON={dash:'<path d="M3 12l9-8 9 8M5 10v10h14V10"/>',add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',history:'<path d="M4 6h16M4 12h16M4 18h10"/>',budget:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const TABS=[['dash','Home'],['add','Add'],['history','History'],['budget','Budget']];
+const S={month:today.slice(0,7),rows:[],trend:[],budget:0,type:'expense',q:'',cat:'',cur:localStorage.getItem('cur')||'₹'};
+const money=n=>S.cur+Number(n).toLocaleString(undefined,{maximumFractionDigits:2});
+const mname=m=>new Date(m+'-01T00:00').toLocaleString(undefined,{month:'short'});
+const sum=(r,t)=>r.filter(x=>(x.type==='income')===(t==='income')).reduce((s,x)=>s+x.amount,0);
 
-async function api(url,opts){
-  const r = await fetch(url,opts);
-  const t = await r.text();
-  let d; try{ d = JSON.parse(t); }catch{ d = null; }
-  if(!r.ok || d===null){
-    throw new Error(d && d.error ? d.error : "Server error. Check that the Neon database is connected to this Vercel project, then redeploy.");
-  }
+async function api(url,o){
+  const r=await fetch(url,o),t=await r.text();let d=null;try{d=JSON.parse(t)}catch{}
+  if(!r.ok||d===null)throw new Error(d&&d.error?d.error:"Server error. Check that the Neon database is connected to this Vercel project, then redeploy.");
   return d;
 }
-function showErr(e){ $("msg").innerHTML = '<p class="err">'+esc(e.message)+'</p>'; }
+const flash=(t,ok)=>{$('#msg').innerHTML=t?`<div class="msg ${ok?'ok':''}">${esc(t)}</div>`:'';if(ok)setTimeout(()=>$('#msg').innerHTML='',2200)};
+const post=(u,b)=>api(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 
 async function load(){
-  $("msg").innerHTML = "";
-  try{ render(await api("/api/expenses?month="+$("month").value)); }
-  catch(e){ showErr(e); }
+  try{
+    [S.rows,S.trend,{budget:S.budget}]=await Promise.all([api('/api/expenses?month='+S.month),api('/api/expenses?trend=1'),api('/api/expenses?budget=1')]);
+    flash('');
+  }catch(e){flash(e.message)}
+  render();
 }
+const monthPicker=()=>`<input type="month" id="mp" value="${S.month}" aria-label="Month" style="width:auto">`;
 
-function render(rows){
-  const total = rows.reduce((s,x)=>s+x.amount,0);
-  $("total").textContent = fmt(total);
-  $("label").textContent = $("month").value === today.slice(0,7) ? "Spent this month" : "Spent in "+$("month").value;
-  const by = {};
-  rows.forEach(x=>by[x.category]=(by[x.category]||0)+x.amount);
-  $("cats").innerHTML = Object.entries(by).sort((a,b)=>b[1]-a[1])
-    .map(([c,v])=>`<span>${esc(c)} ${fmt(v)}</span>`).join("");
-  $("list").innerHTML = rows.length ? rows.map(x=>`
-    <li><div><strong>${esc(x.title)}</strong><small>${esc(x.category)} · ${x.spent_on}</small></div>
-    <span class="amt">${fmt(x.amount)}</span>
-    <button data-id="${x.id}" aria-label="Delete ${esc(x.title)}">✕</button></li>`).join("")
-    : '<p class="empty">No expenses for this month yet. Add your first one above.</p>';
+const V={
+dash(){
+  const e=sum(S.rows,'expense'),i=sum(S.rows,'income'),pct=S.budget?Math.min(e/S.budget*100,100):0;
+  const by={};S.rows.filter(x=>x.type!=='income').forEach(x=>by[x.category]=(by[x.category]||0)+x.amount);
+  const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  const max=Math.max(...S.trend.map(t=>t.exp),1);
+  const days=new Date(+S.month.slice(0,4),+S.month.slice(5),0).getDate();
+  const isNow=S.month===today.slice(0,7),elapsed=isNow?+today.slice(8):days;
+  return `<div class="row" style="margin-bottom:14px"><h2 style="flex:2">Overview</h2>${monthPicker()}</div>
+  <div class="card hero"><span class="mut">Spent in ${mname(S.month)}</span><b>${money(e)}</b>
+   <span class="mut">About ${money(e/Math.max(elapsed,1))} per day</span></div>
+  <div class="grid"><div class="card stat"><span class="mut">Income</span><b class="inc">${money(i)}</b></div>
+   <div class="card stat"><span class="mut">Balance</span><b class="${i-e<0?'exp':'inc'}">${money(i-e)}</b></div></div>
+  <div class="card"><h2>Budget</h2>${S.budget?`<div class="track"><div class="fill ${e>S.budget?'over':''}" style="width:${pct}%"></div></div>
+   <span class="mut">${e>S.budget?`Over by ${money(e-S.budget)}`:`${money(S.budget-e)} left of ${money(S.budget)}`}</span>`:
+   `<p class="mut">No budget set. <a href="#budget" style="color:var(--acc)">Set a monthly budget</a></p>`}</div>
+  <div class="card"><h2>Where it went</h2>${cats.length?cats.map(([c,v])=>`<div class="cat"><i style="background:${COL[c]||COL.Other}"></i><span>${esc(c)}</span><div class="t"><div style="width:${v/cats[0][1]*100}%;background:${COL[c]||COL.Other}"></div></div><span>${money(v)}</span></div>`).join(''):'<p class="mut">Nothing spent yet.</p>'}</div>
+  <div class="card"><h2>Last 6 months</h2><div class="trend">${S.trend.map(t=>`<div><span>${money(t.exp)}</span><u style="height:${t.exp/max*80}%"></u>${mname(t.m)}</div>`).join('')||'<p class="mut">No data yet.</p>'}</div></div>`;
+},
+add(){
+  const cats=S.type==='income'?['Salary','Other']:['Food','Transport','Bills','Shopping','Health','Fun','Other'];
+  return `<h2 style="margin-bottom:12px">Add a transaction</h2><div class="card"><form id="f">
+  <div class="seg"><button type="button" data-t="expense" class="${S.type==='expense'?'on':''}">Expense</button><button type="button" data-t="income" class="${S.type==='income'?'on':''}">Income</button></div>
+  <input name="title" placeholder="${S.type==='income'?'Where did it come from?':'What did you spend on?'}" required maxlength="120">
+  <div class="row"><input name="amount" type="number" step="0.01" min="0" placeholder="Amount" required inputmode="decimal"><input name="spent_on" type="date" value="${today}" required></div>
+  <select name="category">${cats.map(c=>`<option>${c}</option>`).join('')}</select>
+  <button class="btn" type="submit">Save ${S.type}</button></form></div>`;
+},
+history(){
+  const q=S.q.toLowerCase(),rows=S.rows.filter(x=>(!S.cat||x.category===S.cat)&&x.title.toLowerCase().includes(q));
+  return `<div class="row" style="margin-bottom:14px"><h2 style="flex:2">History</h2>${monthPicker()}</div>
+  <div class="row" style="margin-bottom:12px"><input id="q" placeholder="Search" value="${esc(S.q)}"><select id="cf"><option value="">All categories</option>${Object.keys(COL).map(c=>`<option ${S.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+  <div class="card"><ul>${rows.map(x=>`<li><div class="d" style="background:${COL[x.category]||COL.Other}">${esc(x.category[0])}</div>
+   <div class="m"><strong>${esc(x.title)}</strong><span class="mut">${esc(x.category)} · ${x.spent_on}</span></div>
+   <b class="${x.type==='income'?'inc':''}">${x.type==='income'?'+':'−'}${money(x.amount)}</b><button data-del="${x.id}" aria-label="Delete ${esc(x.title)}">✕</button></li>`).join('')||'<p class="mut">No transactions match.</p>'}</ul></div>
+  <button class="btn ghost" id="csv">Download CSV</button>`;
+},
+budget(){
+  return `<h2 style="margin-bottom:12px">Budget and settings</h2><div class="card"><form id="bf"><label class="mut">Monthly budget</label>
+  <input name="budget" type="number" min="0" step="1" value="${S.budget||''}" placeholder="e.g. 20000"><button class="btn">Save budget</button></form></div>
+  <div class="card"><label class="mut">Currency</label><select id="cur">${['₹','$','€','£'].map(c=>`<option ${S.cur===c?'selected':''}>${c}</option>`).join('')}</select></div>`;
+}};
+
+function render(){
+  const r=(location.hash.slice(1)||'dash'),route=V[r]?r:'dash';
+  const nav=TABS.map(([k,l])=>`<a href="#${k}" class="${k===route?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</a>`).join('');
+  $('#navtop').innerHTML=nav.replace(/<svg.*?<\/svg>/g,'');$('#navbot').innerHTML=nav;
+  $('#view').innerHTML=V[route]();
 }
-
-$("form").addEventListener("submit", async e=>{
-  e.preventDefault();
-  const f = e.target;
-  const body = Object.fromEntries(new FormData(f));
-  try{ await api("/api/expenses",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); }
-  catch(err){ showErr(err); return; }
-  f.title.value = ""; f.amount.value = ""; f.title.focus();
-  if(body.spent_on.slice(0,7) !== $("month").value) $("month").value = body.spent_on.slice(0,7);
-  load();
+document.addEventListener('change',e=>{
+  if(e.target.id==='mp'){S.month=e.target.value||S.month;load()}
+  if(e.target.id==='cf'){S.cat=e.target.value;render()}
+  if(e.target.id==='cur'){S.cur=e.target.value;localStorage.setItem('cur',S.cur);flash('Currency updated',1)}
 });
-
-$("list").addEventListener("click", async e=>{
-  const id = e.target.dataset.id;
-  if(id){ try{ await api("/api/expenses?id="+id,{method:"DELETE"}); load(); }catch(err){ showErr(err); } }
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render();const q=$('#q');q.focus();q.setSelectionRange(99,99)}});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-t]'),d=e.target.dataset.del;
+  if(t){S.type=t.dataset.t;render()}
+  if(d){try{await api('/api/expenses?id='+d,{method:'DELETE'});await load()}catch(x){flash(x.message)}}
+  if(e.target.id==='csv'){
+    const c='Date,Type,Category,Title,Amount\n'+S.rows.map(x=>[x.spent_on,x.type,x.category,'"'+x.title.replace(/"/g,'""')+'"',x.amount].join(',')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download=`tally-${S.month}.csv`;a.click();
+  }
 });
-$("month").addEventListener("change", load);
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,b=Object.fromEntries(new FormData(f));
+  try{
+    if(f.id==='f'){await post('/api/expenses',{...b,type:S.type});S.month=b.spent_on.slice(0,7);await load();flash('Saved',1);location.hash='#history'}
+    if(f.id==='bf'){S.budget=(await post('/api/expenses?budget=1',b)).budget;render();flash('Budget saved',1)}
+  }catch(x){flash(x.message)}
+});
+addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});
 load();
 </script>
 </body>

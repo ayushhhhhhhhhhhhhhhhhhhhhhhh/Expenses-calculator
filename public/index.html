@@ -3,40 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#5e60ce">
+<meta name="theme-color" content="#7cc4ff">
 <title>Tally – Expense tracker</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235e60ce'/%3E%3Crect x='7' y='17' width='4' height='8' rx='2' fill='%23fff'/%3E%3Crect x='14' y='11' width='4' height='14' rx='2' fill='%23fff'/%3E%3Ccircle cx='23' cy='9' r='3.5' fill='%23ffd166'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237cc4ff'/%3E%3Crect x='7' y='17' width='4' height='8' rx='2' fill='%23111'/%3E%3Crect x='14' y='11' width='4' height='14' rx='2' fill='%23111'/%3E%3Ccircle cx='23' cy='9' r='3.5' fill='%23fff'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eceaf4;--card:#fff;--ink:#231942;--mut:#6b6788;--line:#dcd8ea;--acc:#5e60ce;--inc:#2a9d8f;--exp:#e76f51}
-@media(prefers-color-scheme:dark){:root{--bg:#120e22;--card:#1d1736;--ink:#ece9f8;--mut:#9a95b8;--line:#322a52;--acc:#8b8df0;--inc:#4fd1c0;--exp:#ff8c6b}}
+:root{color-scheme:light;--bg:#fff;--soft:#eaf5ff;--card:#fff;--ink:#000;--mut:#4a5565;--line:#d3e6f7;--acc:#7cc4ff;--link:#0a64c2;--inc:#12805c;--exp:#d1432b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Sora,system-ui,sans-serif;line-height:1.45;padding-bottom:84px}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.03em}
-nav.top{display:none;margin-left:auto;gap:4px}
-nav a{color:var(--mut);text-decoration:none;font-weight:600;font-size:.9rem;padding:8px 14px;border-radius:99px}
-nav a.on{background:var(--acc);color:#fff}
-nav.bot{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
-nav.bot a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.72rem;padding:6px 12px}
-nav.bot svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media(min-width:640px){nav.top{display:flex}nav.bot{display:none}body{padding-bottom:32px}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Sora,system-ui,sans-serif;line-height:1.45;padding-bottom:32px}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 8px rgba(124,196,255,.25)}
+.bar{max-width:760px;margin:0 auto;padding:12px 16px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.03em;margin-bottom:10px}
+nav{display:flex;width:100%;order:3}
+nav a{flex:1;text-align:center;color:var(--mut);text-decoration:none;font-weight:600;font-size:.92rem;padding:10px 6px;border-bottom:3px solid transparent}
+nav a:hover{color:#000;background:var(--soft)}
+nav a.on{color:#000;border-bottom-color:var(--acc);background:var(--soft)}
+@media(min-width:640px){nav{width:auto;order:0;margin-left:auto}nav a{flex:none;padding:14px 18px}.logo{margin:0;padding:10px 0}}
 main{max-width:760px;margin:0 auto;padding:20px 16px}
 h2{margin:0 0 4px;font-size:1.1rem}
 input,select,button{font:inherit;color:inherit}
-input,select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+input,select{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:600;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.btn{background:var(--acc);color:#000;border:0;border-radius:12px;padding:12px 18px;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--soft);color:#000;border:1px solid var(--line)}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
 .row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
 .mut{color:var(--mut);font-size:.85rem}
 .hero b{display:block;font-size:clamp(2.8rem,15vw,4.6rem);font-weight:800;letter-spacing:-.05em;line-height:1.05}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .stat b{display:block;font-size:1.35rem}
 .inc{color:var(--inc)}.exp{color:var(--exp)}
-.track{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 6px}
+.track{height:10px;background:#fff;border-radius:9px;overflow:hidden;margin:10px 0 6px}
 .fill{height:100%;background:var(--acc);border-radius:9px}.fill.over{background:var(--exp)}
 .cat{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:.9rem}
 .cat i{width:10px;height:10px;border-radius:50%;flex:none}
@@ -46,9 +43,9 @@ input,select{background:var(--card);border:1px solid var(--line);border-radius:1
 .trend div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:.7rem;color:var(--mut)}
 .trend u{display:block;width:100%;background:var(--acc);border-radius:7px 7px 0 0;min-height:3px}
 form{display:grid;gap:10px}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:12px;padding:4px}
 .seg button{border:0;background:none;padding:9px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--mut)}
-.seg button.on{background:var(--card);color:var(--ink)}
+.seg button.on{background:var(--acc);color:#000}
 li{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 ul{margin:0;padding:0}
 li .d{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
@@ -60,11 +57,10 @@ li button{background:none;border:0;color:var(--mut);font-size:1.1rem;cursor:poin
 </head>
 <body>
 <header><div class="bar">
-  <div class="logo"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5e60ce"/><rect x="7" y="17" width="4" height="8" rx="2" fill="#fff"/><rect x="14" y="11" width="4" height="14" rx="2" fill="#fff"/><circle cx="23" cy="9" r="3.5" fill="#ffd166"/></svg>Tally</div>
-  <nav class="top" id="navtop"></nav>
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#7cc4ff"/><rect x="7" y="17" width="4" height="8" rx="2" fill="#111"/><rect x="14" y="11" width="4" height="14" rx="2" fill="#111"/><circle cx="23" cy="9" r="3.5" fill="#fff"/></svg>Tally</div>
+  <nav id="nav"></nav>
 </div></header>
 <main><div id="msg"></div><div id="view"></div></main>
-<nav class="bot" id="navbot"></nav>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -109,7 +105,7 @@ dash(){
    <div class="card stat"><span class="mut">Balance</span><b class="${i-e<0?'exp':'inc'}">${money(i-e)}</b></div></div>
   <div class="card"><h2>Budget</h2>${S.budget?`<div class="track"><div class="fill ${e>S.budget?'over':''}" style="width:${pct}%"></div></div>
    <span class="mut">${e>S.budget?`Over by ${money(e-S.budget)}`:`${money(S.budget-e)} left of ${money(S.budget)}`}</span>`:
-   `<p class="mut">No budget set. <a href="#budget" style="color:var(--acc)">Set a monthly budget</a></p>`}</div>
+   `<p class="mut">No budget set. <a href="#budget" style="color:var(--link)">Set a monthly budget</a></p>`}</div>
   <div class="card"><h2>Where it went</h2>${cats.length?cats.map(([c,v])=>`<div class="cat"><i style="background:${COL[c]||COL.Other}"></i><span>${esc(c)}</span><div class="t"><div style="width:${v/cats[0][1]*100}%;background:${COL[c]||COL.Other}"></div></div><span>${money(v)}</span></div>`).join(''):'<p class="mut">Nothing spent yet.</p>'}</div>
   <div class="card"><h2>Last 6 months</h2><div class="trend">${S.trend.map(t=>`<div><span>${money(t.exp)}</span><u style="height:${t.exp/max*80}%"></u>${mname(t.m)}</div>`).join('')||'<p class="mut">No data yet.</p>'}</div></div>`;
 },
@@ -139,8 +135,7 @@ budget(){
 
 function render(){
   const r=(location.hash.slice(1)||'dash'),route=V[r]?r:'dash';
-  const nav=TABS.map(([k,l])=>`<a href="#${k}" class="${k===route?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</a>`).join('');
-  $('#navtop').innerHTML=nav.replace(/<svg.*?<\/svg>/g,'');$('#navbot').innerHTML=nav;
+  $('#nav').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" class="${k===route?'on':''}">${l}</a>`).join('');
   $('#view').innerHTML=V[route]();
 }
 document.addEventListener('change',e=>{

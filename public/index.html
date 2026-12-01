@@ -74,6 +74,7 @@ li .ic{background:none;border:0;color:var(--mut);cursor:pointer;padding:6px;font
 .msg{padding:12px 14px;border-radius:12px;margin-bottom:14px;font-size:.8125rem;font-weight:500;background:#fdeceA;color:var(--exp)}
 .msg.ok{background:#e6f6ef;color:var(--inc)}
 .acc{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.acc:last-child{border:0}.acc strong{display:block;font-size:.8125rem;font-weight:600}.acc b{font-size:.875rem}
+.qp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.qp button{border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:5px 11px;font-size:.75rem;font-weight:500;cursor:pointer}.qp button:hover{background:var(--acc2)}
 .empty{text-align:center;color:var(--mut);padding:16px 0;font-size:.8125rem}
 </style>
 </head>
@@ -89,6 +90,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const COL={Food:'#f08a5d',Transport:'#f6c453',Bills:'#4b8bf5',Shopping:'#e56b9f',Health:'#2fb39a',Fun:'#9b7cf0',Salary:'#2fb39a',Other:'#9aa5b8'};
 const col=c=>COL[c]||COL.Other;
+const QUICK={expense:[['Rent','Bills'],['Auto','Transport'],['Bus','Transport'],['Petrol','Transport'],['Snacks','Food'],['Packet snacks','Food'],['Tea / Coffee','Food'],['Lunch','Food'],['Groceries','Food'],['Recharge','Bills'],['Electricity bill','Bills'],['Medicine','Health'],['Movie','Fun'],['Clothes','Shopping']],income:[['Salary','Salary'],['Freelance','Other'],['Pocket money','Other'],['Gift','Other'],['Refund','Other']]};
 const TABS=[['dash','Home'],['add','Add'],['history','History'],['insights','Insights'],['plan','Plan']];
 const S={accounts:[],acc:'',month:today.slice(0,7),rows:[],trend:[],goals:[],budget:0,type:'expense',q:'',cat:'',edit:null,cur:localStorage.getItem('cur')||'₹'};
 const money=n=>S.cur+Number(n).toLocaleString(undefined,{maximumFractionDigits:0});
@@ -149,7 +151,7 @@ add(){
   if(ed&&!cats.includes(ed.category))cats.push(ed.category);
   return `<div class="head"><h1>${ed?'Edit transaction':'Add a transaction'}</h1></div><div class="card"><form id="f">
   <div class="seg"><button type="button" data-t="expense" class="${S.type==='expense'?'on':''}">Expense</button><button type="button" data-t="income" class="${S.type==='income'?'on':''}">Income</button></div>
-  <div><label class="sub">Title</label><input name="title" value="${ed?esc(ed.title):''}" placeholder="${S.type==='income'?'Where did it come from?':'What did you spend on?'}" required maxlength="120"></div>
+  <div><label class="sub">Title</label><input name="title" value="${ed?esc(ed.title):''}" placeholder="${S.type==='income'?'Where did it come from?':'What did you spend on?'}" required maxlength="120"><div class="qp">${QUICK[S.type].map(([t,c])=>`<button type="button" data-q="${esc(t)}" data-qc="${c}">${esc(t)}</button>`).join('')}</div></div>
   <div class="row"><div><label class="sub">Amount</label><input name="amount" type="number" step="0.01" min="0" value="${ed?ed.amount:''}" placeholder="0.00" required inputmode="decimal"></div>
   <div><label class="sub">Date</label><input name="spent_on" type="date" value="${ed?ed.spent_on:today}" required></div></div>
   ${S.accounts.length?`<div><label class="sub">${S.type==='income'?'Received in':'Paid from'}</label><select name="account_id"><option value="">No account</option>${S.accounts.map(a=>`<option value="${a.id}" ${(ed?ed.account_id:localStorage.getItem('acc'))==a.id?'selected':''}>${esc(a.name)} (${esc(a.kind)})</option>`).join('')}</select></div>`:'<p class="sub" style="margin:0">Tip: add Cash, GPay, Paytm or bank accounts in <a href="#plan" style="color:var(--link);font-weight:600">Plan</a> to track where money comes from.</p>'}
@@ -215,6 +217,7 @@ document.addEventListener('click',async e=>{
     if(d.del){await api('/api/expenses?id='+d.del,{method:'DELETE'});await load()}
     if(d.edit){S.edit=S.rows.find(x=>x.id==d.edit);S.type=S.edit.type;location.hash==='#add'?render():location.hash='#add'}
     if(e.target.id==='cancel'){S.edit=null;S.type='expense';location.hash='#history'}
+    if(d.q){const f=$('#f');f.elements.title.value=d.q;const sel=f.elements.category;if([...sel.options].some(o=>o.value===d.qc))sel.value=d.qc;f.elements.amount.focus()}
     if(d.adel){await api('/api/expenses?accounts=1&id='+d.adel,{method:'DELETE'});await load()}
     if(d.preset){const f=$('#af2');f.elements.name.value=d.preset;f.elements.kind.value=d.preset==='Cash'?'Cash':'UPI'}
     if(d.gdel){await api('/api/expenses?goals=1&id='+d.gdel,{method:'DELETE'});await load()}
